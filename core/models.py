@@ -11,7 +11,7 @@ class ProposalInput(BaseModel):
     amount: float=Field(gt=0,description="The amount of the proposal")
     expected_annual_benefit: float=Field(gt=0,description="The expected annual benefit of the proposal")
     description: str=Field(...,description="A detailed description of the proposal")
-    
+    project_year:int = Field(...,description="number of year for project horizon")
     
 class FinancialMetrics(BaseModel):
     """

@@ -1,57 +1,74 @@
 from typing import Literal
-from pydantic import BaseModel, Field 
+from pydantic import BaseModel, Field
+
 
 class ProposalInput(BaseModel):
-    """
-    input describing a business ,vendor , or proposal for thw ai council
-    """
-    title: str=Field(...,description="The title of the proposal")
-    department: str=Field(...,description="The department associated with the proposal")
-    vendor: str=Field(...,description="The vendor associated with the proposal")
-    amount: float=Field(gt=0,description="The amount of the proposal")
-    expected_annual_benefit: float=Field(gt=0,description="The expected annual benefit of the proposal")
-    description: str=Field(...,description="A detailed description of the proposal")
-    project_year:int = Field(...,description="number of year for project horizon")
-    
-class FinancialMetrics(BaseModel):
-    """
-    deterministic financial calculations for the proposal based on the input data
-    """
-    total_cost: float=Field(...,description="The total cost of the proposal")
-    total_benefit: float=Field(...,description="The total benefit of the proposal")
-    roi: float=Field(...,description="The return on investment of the proposal")
-    net_benefit: float=Field(...,description="The net benefit of the proposal")
-    payback_months: float=Field(...,description="The payback period in months for the proposal")
-    npv: float=Field(...,description="The net present value of the proposal")
-    
-    
-class DecisionMemo(BaseModel):
-    """
-    structured decision memo for the proposal based on the input data and financial metrics
-    """    
-    decision: Literal["approve", "reject"]=Field(...,description="The decision for the proposal")
-    risk_level: Literal["low", "medium", "high"]=Field(...,description="The risk level of the proposal")
-    doa_tier: Literal["tier1", "tier2", "tier3"]=Field(...,description="The delegation of authority tier for the proposal")
-    need_human_review: bool=Field(...,description="Whether the proposal needs human review")
-    executive_summary: str=Field(...,description="A brief executive summary of the proposal")
-    recommendation_action: str=Field(...,description="The recommended action for the proposal")
-    
-    
-    
-class AgentStepTrace(BaseModel):
-    """
-    human readable log entry of one agent tool for ui and cli display
+    """Input describing a business proposal."""
 
-    """
-    speaker:str=Field(...,description="speaker of agent step trace")
-    step_type:Literal["tool","reasoning"]=Field(...,description="type of agent step trace")
-    content:str=Field(...,description="content of agent step trace")
-    
-    
+    title: str
+    department: str
+    vendor: str
+    amount: float = Field(gt=0)
+    expected_annual_benefit: float = Field(gt=0)
+    description: str
+    project_year: int = Field(gt=0)
+
+
+class FinancialMetrics(BaseModel):
+    """Deterministic financial calculations."""
+
+    total_cost: float
+    total_benefit: float
+    roi: float
+    net_benefit: float
+    payback_months: float
+    npv: float
+
+
+class DecisionMemo(BaseModel):
+    """Structured decision memo returned by the AI council."""
+
+    decision: Literal[
+        "APPROVE",
+        "APPROVE_WITH_CONDITIONS",
+        "REJECT",
+        "ESCALATE"
+    ]
+
+    risk_level: Literal["LOW", "MEDIUM", "HIGH"]
+
+    doa_tier: str
+
+    needs_human_review: bool
+
+    signoff_reason: str
+
+    executive_summary: str
+
+    compliance_findings: str
+
+    financial_findings: str
+
+    market_finding: str
+
+    recommended_action: str
+
+
+class AgentStepTrace(BaseModel):
+    """Human-readable log entry for an agent step."""
+
+    speaker: str
+
+    step_type: str
+
+    content: str
+
+
 class CouncilResult(BaseModel):
-    """
-    complete output returned by ai council for a proposal 
-    """
+    """Complete output returned by the AI council."""
+
     proposal_input: ProposalInput
+
     memo: DecisionMemo
-    trace: list[AgentStepTrace]=Field(default_factory=list) 
+
+    trace: list[AgentStepTrace] = Field(default_factory=list)

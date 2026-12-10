@@ -5,7 +5,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings ,SettingsConfigDict
 
 # Base Dir
-PROJECT_ROOT = Path(__file__).resolve().parent[1]
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     """Central configration for Qroq Cloud , LangSmith , guardrails"""
@@ -18,12 +18,12 @@ class Settings(BaseSettings):
     # Qroq Cloud LLm
     groq_api_key : str=""
     groq_model : str="..."
-    groq_tempreature:float=0.0
+    groq_temperature: float = 0.0
     groq_max_retries:int=3
     
     # LangSmith Observability
     langsmith_tracing:bool=True
-    langsmith_endpoint:str="https://api.smith.langchain.com"
+    langsmith_endpoint: str = "https://eu.api.smith.langchain.com"
     langsmith_api_key:str=""
     langsmith_project:str="fincounci-milestone2"
     

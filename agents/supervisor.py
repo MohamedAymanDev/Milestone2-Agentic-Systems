@@ -182,7 +182,6 @@ def _Synthesize_memo(
     )
 
     try:
-
         structured_llm = llm.with_structured_output(_MemoDraft)
 
         draft = structured_llm.invoke(
@@ -217,36 +216,33 @@ def _Synthesize_memo(
         )
 
         summary = draft.executive_summary
-
         compliance_findings = draft.compliance_findings
-
         financial_findings = draft.financial_findings
-
         market_findings = draft.market_findings
-
         recommended_actions = draft.recommended_actions
 
     except Exception:
-
-        # Fallback if a fake/minimal LLM does not implement structured output.
-
         decision = "APPROVE_WITH_CONDITIONS"
-
         risk_level = "MEDIUM"
-
         summary = final_text
-
         compliance_findings = []
-
         financial_findings = []
-
         market_findings = []
-
         recommended_actions = [
             "Review detailed agent trace before final sign-off."
         ]
 
-    # Deterministic core rules
+    def to_text(value, default="Not provided."):
+        if value is None:
+            return default
+
+        if isinstance(value, list):
+            return "\n".join(str(item) for item in value) or default
+
+        if isinstance(value, dict):
+            return json.dumps(value, indent=2)
+
+        return str(value)
 
     needs_signoff, signoff_reason = evaluate_signoff_requirements(
         amount_usd=proposal.amount,
@@ -260,13 +256,12 @@ def _Synthesize_memo(
         doa_tier=doa_tier,
         needs_human_review=needs_signoff,
         signoff_reason=signoff_reason,
-        executive_summary=summary,
-        compliance_findings=compliance_findings,
-        financial_findings=financial_findings,
-        market_finding=market_findings,
-        recommended_action=recommended_actions,
+        executive_summary=to_text(summary, final_text),
+        compliance_findings=to_text(compliance_findings),
+        financial_findings=to_text(financial_findings),
+        market_finding=to_text(market_findings),
+        recommended_action=to_text(recommended_actions),
     )
-
 
 # --------------------------------------------------
 # Main Council Entry Point

@@ -6,7 +6,7 @@ import json
 from agents.supervisor import run_council
 from core.models import ProposalInput
 from infra.config import get_settings
-
+from infra.llm import get_groq_llm
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run FinCouncil demo on a sample proposal.")
@@ -26,9 +26,10 @@ def main() -> None:
         raise SystemExit(f"--case must be between 0 and {len(cases) - 1}")
 
     proposal = ProposalInput(**cases[args.case])
-    print(f"Running FinCouncil on: {proposal.title} (${proposal.amount_usd:,.2f})\n")
+    print(f"Running FinCouncil on: {proposal.title} (${proposal.amount:,.2f})\n")
 
-    result = run_council(proposal)
+    llm = get_groq_llm()
+    result = run_council(proposal, llm)
 
     print("=== AGENT TRACE ===")
     for idx, step in enumerate(result.trace, 1):
@@ -36,9 +37,7 @@ def main() -> None:
 
     print("=== DECISION MEMO ===")
     print(result.memo.model_dump_json(indent=2))
-    print(
-            f"\nLangSmith Project: {settings.langsmith_project} | Run ID: {result.run_id}"
-        )
+    f"\nLangSmith Project: {settings.langsmith_project}"
 
 
 if __name__ == "__main__":
